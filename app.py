@@ -141,8 +141,8 @@ def register():
                 flash(error)
             return render_template("register.html", username=username, password=password)
 
-        # FLAW 2 (A02:2021 - Cryptographic Failures): heikko, suolaamaton MD5-hash
-        # FIX (kommentoitu pois - alkuperäinen turvallinen versio):
+        # FLAW 2 (A02:2021 - Cryptographic Failures):  weak, unsalted MD5 hash
+        # FIX (commented out – original safe version):
         # password_hash = generate_password_hash(password)
         password_hash = hashlib.md5(password.encode()).hexdigest()
 
@@ -165,8 +165,8 @@ def login():
             flash("Käyttäjätunnusta ei löydy. Rekisteröidy ensin.")
             return render_template("login.html")
 
-        # FLAW 2 jatkuu: verrataan MD5-hashiin
-        # FIX (kommentoitu pois):
+        # FLAW 2 continued: compared to the MD5 hash
+        # FIX (commented out):
         # if not check_password_hash(user["password_hash"], password):
         if hashlib.md5(password.encode()).hexdigest() != user["password_hash"]:
             flash("Virheellinen salasana")
@@ -228,8 +228,8 @@ def search():
     if not query_term:
         return redirect(url_for("index"))
 
-    # FLAW 3 (A03:2021 - Injection): käyttäjän syöte upotetaan suoraan SQL-lauseeseen
-    # FIX (kommentoitu pois - käytä parametrisoitua kyselyä):
+    # FLAW 3 (A03:2021 - Injection): User input is embedded directly into the SQL statement.
+    # FIX (commented out – use a parameterized query):
     # search_term = f"%{query_term}%"
     # habits = query("""
     #     SELECT DISTINCT habits.*, users.username as owner_username,
@@ -360,8 +360,8 @@ def delete_habit(habit_id):
     if "user_id" not in session:
         return redirect(url_for("login"))
 
-    # FLAW 5 (CSRF): check_csrf() poistettu -> reitti altis Cross-Site Request Forgerylle
-    # FIX (kommentoitu pois - palauta CSRF-suojaus):
+    # FLAW 5 (CSRF): check_csrf() removed -> route altis Cross-Site Request Forgerylle
+    # FIX (commented out –> restore CSRF protection):
     # check_csrf()
 
     execute(
@@ -481,8 +481,8 @@ def delete_note(habit_id, note_id):
 
     check_csrf()
 
-    # FLAW 1 (A01:2021 - Broken Access Control / IDOR): omistajuutta ei tarkisteta
-    # FIX (kommentoitu pois):
+    # FLAW 1 (A01:2021 - Broken Access Control / IDOR): Ownership is not verified.
+    # FIX (commented out):
     # execute(
     #     "DELETE FROM habit_notes WHERE id = ? AND user_id = ?",
     #     (note_id, session["user_id"])
@@ -522,8 +522,8 @@ def delete_comment(habit_id, comment_id):
 
     check_csrf()
 
-    # FLAW 1 jatkuu: sama IDOR-puute kommenteissa
-    # FIX (kommentoitu pois):
+    # FLAW 1 continued: same IDOR vulnerability in comments
+    # FIX (commented out):
     # execute(
     #     "DELETE FROM habit_comments WHERE id = ? AND user_id = ?",
     #     (comment_id, session["user_id"])
@@ -644,8 +644,8 @@ def forbidden(e):
 
 
 if __name__ == "__main__":
-    # FLAW 4 (A05:2021 - Security Misconfiguration): debug=True tuotannossa
-    # avaa Werkzeugin interaktiivisen debuggerin (mahdollistaa mielivaltaisen koodin ajon).
-    # FIX (kommentoitu pois):
+    # FLAW 4 (A05:2021 - Security Misconfiguration): debug=True in production
+    # opens the Werkzeug interactive debugger (allows the execution of arbitrary code).
+    # FIX (commented out):
     # app.run(debug=False)
     app.run(debug=True)
