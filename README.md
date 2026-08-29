@@ -1,5 +1,6 @@
 <h1>Habit-Tracker</h1>
 
+Tärkeää!!! Tein tämän sovelluksen tietokannat ja web-ohjelmointi kurssilla. Kloonasin sen tähän ja muokkasin sen tälle kurssille sopivaksi.
 
 <h2>Sovelluksen toiminnot:</h2>
 
