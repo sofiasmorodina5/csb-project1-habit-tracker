@@ -360,8 +360,8 @@ def delete_habit(habit_id):
     if "user_id" not in session:
         return redirect(url_for("login"))
 
-    # FLAW 5 (CSRF): check_csrf() removed -> route altis Cross-Site Request Forgerylle
-    # FIX (commented out –> restore CSRF protection):
+    # FLAW 5 (CSRF): check_csrf() removed -> route is vulnerable to Cross-Site Request Forgery
+    # FIX (commented out – restore CSRF protection):
     # check_csrf()
 
     execute(
