@@ -79,6 +79,7 @@ Tarkista ensin, että Python on käytettävissä. Avaa PowerShell:</h3>
 
 ```bash
 python --version
+sqlite3 --version
 ```
 
 
