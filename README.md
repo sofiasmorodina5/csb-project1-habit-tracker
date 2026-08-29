@@ -42,9 +42,9 @@ sqlite3 --version
 <h3>Kloonaa repositorio ja siirry sen hakemistoon:</h3>
 
 ```bash
-git clone https://github.com/sofiasmorodina5/Habit-Tracker.git
+git clone https://github.com/sofiasmorodina5/csb-project1-habit-tracker.git
 
-cd Habit-Tracker
+cd csb-project1-habit-tracker
 ```
 
 <h3>Luo virtuaaliympäristö ja asenna Flask:</h3>
@@ -54,7 +54,7 @@ python3 -m venv venv
 
 source venv/bin/activate
 
-python3 -m pip install flask
+python3 -m pip install -r requirements.txt
 
 sqlite3 database.db < schema.sql
 ```
@@ -73,37 +73,39 @@ http://127.0.0.1:5000
 ```
 
 
+<h3>Sovelluksen asennus (Windows)</h3>
 
-<h2>Sovelluksen testaaminen</h2>
+Tarkista ensin, että Python on käytettävissä. Avaa PowerShell:</h3>
 
-Voit luoda vain yhden käyttäjätunnuksen, sillä käyttö onnistuu myös yhdellä käyttäjällä. Jos taas haluat nähdä, miten kaksi käyttäjää vuorovaikuttaa, voit luoda kaksi.
+```bash
+python --version
+```
 
-1.Rekisteröidy ja kirjaudu ensimmäisellä käyttäjällä.
 
-2.Lisää uusi tapa ja valitse sille halutessaan luokittelu.
+<h3>Kloonaa repositorio ja siirry sen hakemistoon:</h3>
 
-3.Tarkista, että tapa näkyy etusivulla ja että onnistumisilmoitus tulee näkyviin.
+```bash
+git clone https://github.com/sofiasmorodina5/csb-project1-habit-tracker.git
+cd csb-project1-habit-tracker
+```
 
-3.Muokkaa lisäämääsi tapaa ja vaihda luokittelua. Tarkista, että muutokset tallentuvat.
 
-4.Poista tapa ja varmista, että se poistuu listalta.
+<h3>Luo virtuaaliympäristö ja asenna riippuvuudet:</h3>
 
-5.Yritä lisätä tapa tyhjällä otsikolla. Tavan ei pitäisi muodostua.
+```bash
+python -m venv venv
+venv\Scripts\activate
+python -m pip install -r requirements.txt
+sqlite3 database.db < schema.sql
+```
 
-6.Klikkaa tavan otsikkoa ja siirry tavan omalle sivulle.
 
-7.Klikkaa kalenterin päivää merkitäksesi suorituksen edellis päivänä. Klikkaa uudelleen poistaaksesi merkinnän.
+<h3>Käynnistä sovellus:</h3>
 
-8.Tarkista, että Streak (putki) ja "Tällä viikolla" -laskuri päivittyvät oikein.
+```bash
+flask run
+```
 
-9.Luo toinen käyttäjä.
 
-10.Kirjoita kommentti toisen käyttäjän tapaan  ja tarkista, että se näkyy.
-
-11.Lisää motivaatiomuistiinpano ja varmista, että se tallentuu ja voit poistaa sen.
-
-12.Klikkaa "Oma profiili" ja tarkista, että tilastot (suoritukset, paras putki) näkyvät.
-
-13.Kokeile hakutoimintoa kirjoittamalla hakukenttään osa tavan nimestä.
-
-14.Lopuksi voit kirjautua ulos.
+Sovellusta voi käyttää osoitteessa:
+http://127.0.0.1:5000
