@@ -1,24 +1,24 @@
 {% extends "layout.html" %}
 
 {% block content %}
-<h2>Kaikki tavat</h2>
+<h2>All Habits</h2>
 
 <form action="{{ url_for('search') }}" method="GET">
-    <input type="text" name="query" placeholder="Hae tapoja..." value="{{ search_query or '' }}">
-    <button type="submit">Hae</button>
+    <input type="text" name="query" placeholder="Search habits..." value="{{ search_query or '' }}">
+    <button type="submit">Search</button>
 </form>
 
 {% if search_query %}
-    <p>Hakutulokset hakusanalla "{{ search_query }}"</p>
+    <p>Search results for "{{ search_query }}"</p>
 {% endif %}
 
 {% for habit in habits %}
     <div class="habit-box">
         <h3><a href="{{ url_for('view_habit', habit_id=habit.id) }}">{{ habit.title }}</a></h3>
         <p>{{ habit.description }}</p>
-        <small>Lisännyt: <a href="{{ url_for('user_profile', username=habit.owner_username) }}">{{ habit.owner_username }}</a> ({{ habit.created_at[:10] }})</small>
+        <small>Added by: <a href="{{ url_for('user_profile', username=habit.owner_username) }}">{{ habit.owner_username }}</a> ({{ habit.created_at[:10] }})</small>
         <br>
-        <small>Osallistujia: {{ habit.participant_count }}</small>
+        <small>Participants: {{ habit.participant_count }}</small>
 
         {% if habit.user_id == session.user_id or habit.is_participant %}
             <br><br>
@@ -26,13 +26,13 @@
                 <form method="POST" action="{{ url_for('log_habit', habit_id=habit.id) }}" style="display:inline;">
                     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                     <input type="hidden" name="log_date" value="{{ date.today().isoformat() }}">
-                    <button type="submit" style="background:green;">Suoritettu tänään ✅</button>
+                    <button type="submit" style="background:green;">Completed today ✅</button>
                 </form>
             {% else %}
                 <form method="POST" action="{{ url_for('log_habit', habit_id=habit.id) }}" style="display:inline;">
                     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                     <input type="hidden" name="log_date" value="{{ date.today().isoformat() }}">
-                    <button type="submit" style="background:blue;">Merkitse suoritetuksi</button>
+                    <button type="submit" style="background:blue;">Mark as done</button>
                 </form>
             {% endif %}
         {% endif %}
@@ -41,26 +41,26 @@
             {% if habit.is_participant %}
                 <form method="POST" action="{{ url_for('leave_habit', habit_id=habit.id) }}" style="display:inline;">
                     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                    <button type="submit" style="background:orange;">Poistu</button>
+                    <button type="submit" style="background:orange;">Leave</button>
                 </form>
             {% else %}
                 <form method="POST" action="{{ url_for('join_habit', habit_id=habit.id) }}" style="display:inline;">
                     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                    <button type="submit" style="background:purple;color:white;">Osallistu</button>
+                    <button type="submit" style="background:purple;color:white;">Join</button>
                 </form>
             {% endif %}
         {% endif %}
 
         {% if habit.user_id == session.user_id %}
             <br><br>
-            <a href="{{ url_for('edit_habit', habit_id=habit.id) }}">Muokkaa</a>
+            <a href="{{ url_for('edit_habit', habit_id=habit.id) }}">Edit</a>
             <form method="POST" action="{{ url_for('delete_habit', habit_id=habit.id) }}" style="display:inline;">
                 <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                <button type="submit" onclick="return confirm('Poistetaanko?')">Poista</button>
+                <button type="submit" onclick="return confirm('Delete?')">Delete</button>
             </form>
         {% endif %}
     </div>
 {% else %}
-    <p>Ei tapoja.</p>
+    <p>No habits.</p>
 {% endfor %}
 {% endblock %}

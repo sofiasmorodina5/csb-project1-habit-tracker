@@ -1,21 +1,21 @@
 {% extends "layout.html" %}
 
 {% block content %}
-<h2>Rekisteröidy</h2>
+<h2>Register</h2>
 
 <form method="POST" action="{{ url_for('register') }}">
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <p>
-        <label>Käyttäjätunnus (3-30 merkkiä, vain kirjaimia ja numeroita):</label>
+        <label>Username (3-30 characters, letters and numbers only):</label>
         <input type="text" name="username" value="{{ username or '' }}" required>
     </p>
     <p>
-        <label>Salasana (8-30 merkkiä):</label>
+        <label>Password (8-30 characters):</label>
         <input type="password" name="password" value="{{ password or '' }}" required>
     </p>
-    <button type="submit">Luo tunnus</button>
+    <button type="submit">Create Account</button>
 </form>
 
-<p><a href="{{ url_for('login') }}">Onko sinulla jo tunnus? Kirjaudu</a></p>
+<p><a href="{{ url_for('login') }}">Already have an account? Log in</a></p>
 {% endblock %}
 

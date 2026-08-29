@@ -19,20 +19,20 @@ CREATE TABLE categories (
     name TEXT UNIQUE NOT NULL
 );
 
-INSERT INTO categories (name) VALUES 
-    ('urheilu'), 
-    ('hyvinvointi'), 
-    ('terveys'), 
-    ('oppiminen'), 
-    ('työ'), 
-    ('harrastus');
+INSERT INTO categories (name) VALUES
+    ('sports'),
+    ('wellbeing'),
+    ('health'),
+    ('learning'),
+    ('work'),
+    ('hobby');
 
 CREATE TABLE habits (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     user_id INTEGER NOT NULL,
     title TEXT NOT NULL,
     description TEXT,
-    difficulty TEXT DEFAULT 'neutraali',
+    difficulty TEXT DEFAULT 'neutral',
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (user_id) REFERENCES users (id)
 );

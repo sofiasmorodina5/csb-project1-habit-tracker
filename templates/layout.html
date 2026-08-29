@@ -72,14 +72,14 @@
 </head>
 <body>
     <nav>
-        <a href="{{ url_for('index') }}">Etusivu</a>
+        <a href="{{ url_for('index') }}">Home</a>
         {% if session.user_id %}
-            <a href="{{ url_for('add_habit') }}">Lisää tapa</a>
-            <a href="{{ url_for('user_profile', username=session.username) }}">Oma profiili</a>
-            <a href="{{ url_for('logout') }}">Kirjaudu ulos ({{ session.username }})</a>
+            <a href="{{ url_for('add_habit') }}">Add Habit</a>
+            <a href="{{ url_for('user_profile', username=session.username) }}">My Profile</a>
+            <a href="{{ url_for('logout') }}">Log out ({{ session.username }})</a>
         {% else %}
-            <a href="{{ url_for('login') }}">Kirjaudu</a>
-            <a href="{{ url_for('register') }}">Rekisteröidy</a>
+            <a href="{{ url_for('login') }}">Log in</a>
+            <a href="{{ url_for('register') }}">Register</a>
         {% endif %}
     </nav>
 

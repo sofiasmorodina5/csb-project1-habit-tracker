@@ -1,7 +1,7 @@
 {% extends "layout.html" %}
 
 {% block content %}
-<h2>Muokkaa tapaa</h2>
+<h2>Edit Habit</h2>
 
 {% with messages = get_flashed_messages() %}
     {% if messages %}
@@ -13,24 +13,24 @@
 
 <form method="POST">
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-    
+
     <p>
-        <label>Otsikko:</label>
+        <label>Title:</label>
         <input type="text" name="title" value="{{ habit.title }}" required maxlength="30">
     </p>
     <p>
-        <label>Kuvaus:</label>
+        <label>Description:</label>
         <textarea name="description" maxlength="30">{{ habit.description }}</textarea>    </p>
 
-    <p><strong>Vaikeustaso:</strong></p>
+    <p><strong>Difficulty:</strong></p>
     <select name="difficulty">
-        <option value="helppo" {% if habit.difficulty == 'helppo' %}selected{% endif %}>Helppo</option>
-        <option value="neutraali" {% if habit.difficulty == 'neutraali' or not habit.difficulty %}selected{% endif %}>Neutraali</option>
-        <option value="vaativa" {% if habit.difficulty == 'vaativa' %}selected{% endif %}>Vaativa</option>
+        <option value="easy" {% if habit.difficulty == 'easy' %}selected{% endif %}>Easy</option>
+        <option value="neutral" {% if habit.difficulty == 'neutral' or not habit.difficulty %}selected{% endif %}>Neutral</option>
+        <option value="hard" {% if habit.difficulty == 'hard' %}selected{% endif %}>Hard</option>
     </select>
     <br><br>
 
-    <p><strong>Luokittelut:</strong></p>
+    <p><strong>Categories:</strong></p>
     {% for category in categories %}
         <label>
             <input type="checkbox" name="categories" value="{{ category.name }}" {% if category.name in selected_categories %}checked{% endif %}>
@@ -38,6 +38,6 @@
         </label><br>
     {% endfor %}
     <br><br>
-    <button type="submit">Tallenna</button>
+    <button type="submit">Save</button>
 </form>
 {% endblock %}

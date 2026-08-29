@@ -1,7 +1,7 @@
 {% extends "layout.html" %}
 
 {% block content %}
-<h2>Lisää uusi tapa</h2>
+<h2>Add New Habit</h2>
 
 {% with messages = get_flashed_messages() %}
     {% if messages %}
@@ -13,24 +13,24 @@
 
 <form method="POST">
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-    
+
     <p>
-        <label>Otsikko:</label>
+        <label>Title:</label>
         <input type="text" name="title" value="{{ title or '' }}" required maxlength="30">
     </p>
     <p>
-        <label>Kuvaus:</label>
+        <label>Description:</label>
         <textarea name="description" maxlength="30">{{ description or '' }}</textarea>    </p>
 
-    <p><strong>Vaikeustaso:</strong></p>
+    <p><strong>Difficulty:</strong></p>
     <select name="difficulty">
-        <option value="helppo">Helppo</option>
-        <option value="neutraali" selected>Neutraali</option>
-        <option value="vaativa">Vaativa</option>
+        <option value="easy">Easy</option>
+        <option value="neutral" selected>Neutral</option>
+        <option value="hard">Hard</option>
     </select>
     <br><br>
 
-    <p><strong>Luokittelut:</strong></p>
+    <p><strong>Categories:</strong></p>
     {% for category in categories %}
         <label>
             <input type="checkbox" name="categories" value="{{ category.name }}">
@@ -38,6 +38,6 @@
         </label><br>
     {% endfor %}
     <br><br>
-    <button type="submit">Lisää</button>
+    <button type="submit">Add</button>
 </form>
 {% endblock %}

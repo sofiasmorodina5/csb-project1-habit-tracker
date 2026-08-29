@@ -32,13 +32,13 @@ from note import get_notes_by_habit, add_note, delete_note
 def validate_habit(title, description, difficulty):
     errors = []
     if not title or not title.strip():
-        errors.append("Otsikko on pakollinen")
+        errors.append("Title is required")
     elif len(title) > 30:
-        errors.append("Otsikko voi olla enintään 30 merkkiä pitkä")
+        errors.append("Title can be at most 30 characters long")
     if description and len(description) > 30:
-        errors.append("Kuvaus voi olla enintään 30 merkkiä pitkä")
-    if difficulty not in ["helppo", "neutraali", "vaativa"]:
-        errors.append("Virheellinen vaikeustaso")
+        errors.append("Description can be at most 30 characters long")
+    if difficulty not in ["easy", "neutral", "hard"]:
+        errors.append("Invalid difficulty level")
     return errors
 
 
@@ -111,25 +111,25 @@ def register():
         password_valid = True
 
         if not username or len(username) < 3:
-            errors.append("Käyttäjätunnuksen on oltava vähintään 3 merkkiä")
+            errors.append("Username must be at least 3 characters")
             username_valid = False
         elif len(username) > 30:
-            errors.append("Käyttäjätunnus voi olla enintään 30 merkkiä")
+            errors.append("Username can be at most 30 characters")
             username_valid = False
 
         if not username.isalnum():
-            errors.append("Käyttäjätunnus saa sisältää vain kirjaimia ja numeroita")
+            errors.append("Username may only contain letters and numbers")
             username_valid = False
 
         if get_user_by_username(username):
-            errors.append("Käyttäjätunnus on jo varattu")
+            errors.append("Username is already taken")
             username_valid = False
 
         if not password or len(password) < 8:
-            errors.append("Salasanan on oltava vähintään 8 merkkiä")
+            errors.append("Password must be at least 8 characters")
             password_valid = False
         elif len(password) > 30:
-            errors.append("Salasana voi olla enintään 30 merkkiä")
+            errors.append("Password can be at most 30 characters")
             password_valid = False
 
         if errors:
@@ -147,7 +147,7 @@ def register():
         password_hash = hashlib.md5(password.encode()).hexdigest()
 
         create_user(username, password_hash)
-        flash("Rekisteröityminen onnistui! Voit nyt kirjautua sisään.")
+        flash("Registration successful! You can now log in.")
         return redirect(url_for("login"))
 
     return render_template("register.html")
@@ -162,20 +162,20 @@ def login():
         user = get_user_by_username(username)
 
         if not user:
-            flash("Käyttäjätunnusta ei löydy. Rekisteröidy ensin.")
+            flash("Username not found. Please register first.")
             return render_template("login.html")
 
         # FLAW 2 continued: compared to the MD5 hash
         # FIX (commented out):
         # if not check_password_hash(user["password_hash"], password):
         if hashlib.md5(password.encode()).hexdigest() != user["password_hash"]:
-            flash("Virheellinen salasana")
+            flash("Invalid password")
             return render_template("login.html")
 
         session["user_id"] = user["id"]
         session["username"] = user["username"]
         session["csrf_token"] = secrets.token_hex(16)
-        flash("Kirjautuminen onnistui!")
+        flash("Login successful!")
         return redirect(url_for("index"))
 
     return render_template("login.html")
@@ -184,7 +184,7 @@ def login():
 @app.route("/logout")
 def logout():
     session.clear()
-    flash("Olet kirjautunut ulos.")
+    flash("You have been logged out.")
     return redirect(url_for("login"))
 
 
@@ -285,7 +285,7 @@ def add_habit():
     check_csrf()
     title = request.form.get("title", "").strip()
     description = request.form.get("description", "").strip()
-    difficulty = request.form.get("difficulty", "neutraali")
+    difficulty = request.form.get("difficulty", "neutral")
 
     errors = validate_habit(title, description, difficulty)
     if errors:
@@ -305,7 +305,7 @@ def add_habit():
             (habit_id, category)
         )
 
-    flash("Tapa lisätty onnistuneesti!")
+    flash("Habit added successfully!")
     return redirect(url_for("index"))
 
 
@@ -319,7 +319,7 @@ def edit_habit(habit_id):
         (habit_id, session["user_id"])
     )
     if not habit:
-        flash("Et voi muokata tätä tapaa")
+        flash("You cannot edit this habit")
         return redirect(url_for("index"))
 
     categories = get_all_categories()
@@ -331,7 +331,7 @@ def edit_habit(habit_id):
     check_csrf()
     title = request.form.get("title", "").strip()
     description = request.form.get("description", "").strip()
-    difficulty = request.form.get("difficulty", "neutraali")
+    difficulty = request.form.get("difficulty", "neutral")
 
     errors = validate_habit(title, description, difficulty)
     if errors:
@@ -351,7 +351,7 @@ def edit_habit(habit_id):
             (habit_id, category)
         )
 
-    flash("Tapa päivitetty onnistuneesti!")
+    flash("Habit updated successfully!")
     return redirect(url_for("index"))
 
 
@@ -368,7 +368,7 @@ def delete_habit(habit_id):
         "DELETE FROM habits WHERE id = ? AND user_id = ?",
         (habit_id, session["user_id"])
     )
-    flash("Tapa poistettu onnistuneesti!")
+    flash("Habit deleted successfully!")
     return redirect(url_for("index"))
 
 
@@ -381,23 +381,23 @@ def log_habit(habit_id):
     log_date = request.form.get("log_date", date.today().isoformat())
 
     if log_date > date.today().isoformat():
-        flash("Et voi merkitä tulevia päiviä suoritetuiksi")
+        flash("You cannot mark future days as completed")
         return redirect(request.referrer or url_for("view_habit", habit_id=habit_id))
 
     habit = get_habit_with_owner(habit_id)
     if not habit:
-        flash("Tapa ei löydy")
+        flash("Habit not found")
         return redirect(request.referrer or url_for("index"))
 
     is_owner = (habit["user_id"] == session["user_id"])
     is_participant = bool(get_participant(habit_id, session["user_id"]))
 
     if not (is_owner or is_participant):
-        flash("Et voi merkitä tätä tapaa. Osallistu ensin painamalla 'Osallistu'-nappia.")
+        flash("You cannot log this habit. Join first by clicking the 'Join' button.")
         return redirect(request.referrer or url_for("view_habit", habit_id=habit_id))
 
     toggle_log(habit_id, session["user_id"], log_date)
-    flash("Suoritus merkattu!")
+    flash("Completion logged!")
     return redirect(request.referrer or url_for("view_habit", habit_id=habit_id))
 
 
@@ -441,7 +441,7 @@ def leave_habit(habit_id):
     check_csrf()
     habit = query_one("SELECT user_id FROM habits WHERE id = ?", (habit_id,))
     if habit and habit["user_id"] == session["user_id"]:
-        flash("Et voi poistua omasta tavastasi")
+        flash("You cannot leave your own habit")
         return redirect(request.referrer or url_for("index"))
 
     execute(
@@ -460,11 +460,11 @@ def add_note(habit_id):
     note_text = request.form.get("note_text", "").strip()
 
     if not note_text:
-        flash("Muistiinpano ei voi olla tyhjä")
+        flash("Note cannot be empty")
         return redirect(request.referrer or url_for("view_habit", habit_id=habit_id))
 
     if len(note_text) > 30:
-        flash("Muistiinpano voi olla enintään 30 merkkiä pitkä")
+        flash("Note can be at most 30 characters long")
         return redirect(request.referrer or url_for("view_habit", habit_id=habit_id))
 
     execute(
@@ -501,11 +501,11 @@ def add_comment(habit_id):
     comment_text = request.form.get("comment_text", "").strip()
 
     if not comment_text:
-        flash("Kommentti ei voi olla tyhjä")
+        flash("Comment cannot be empty")
         return redirect(request.referrer or url_for("view_habit", habit_id=habit_id))
 
     if len(comment_text) > 30:
-        flash("Kommentti voi olla enintään 30 merkkiä pitkä")
+        flash("Comment can be at most 30 characters long")
         return redirect(request.referrer or url_for("view_habit", habit_id=habit_id))
 
     execute(
@@ -541,7 +541,7 @@ def view_habit(habit_id):
     week_offset = request.args.get("week_offset", 0, type=int)
     habit = get_habit_with_owner(habit_id)
     if not habit:
-        flash("Tapa ei löydy")
+        flash("Habit not found")
         return redirect(url_for("index"))
 
     notes = get_notes_by_habit(habit_id)
@@ -590,7 +590,7 @@ def user_profile(username):
 
     user = query_one("SELECT * FROM users WHERE username = ?", (username,))
     if not user:
-        return "Käyttäjää ei löydy", 404
+        return "User not found", 404
 
     own_habits = query("""
         SELECT habits.*,

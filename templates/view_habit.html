@@ -3,45 +3,45 @@
 {% block content %}
 <h2>{{ habit.title }}</h2>
 <p>{{ habit.description }}</p>
-<p><strong>Vaikeustaso:</strong> {{ habit.difficulty }}</p>
+<p><strong>Difficulty:</strong> {{ habit.difficulty }}</p>
 
 <div style="display:flex; gap:20px; flex-wrap:wrap; margin:10px 0;">
-    <p><strong>Lisännyt:</strong> <a href="{{ url_for('user_profile', username=habit.owner_username) }}">{{ habit.owner_username }}</a></p>
-    <p><strong>Luotu:</strong> {{ habit.created_at[:10] }}</p>
-    <p><strong>🔥 Streak:</strong> <span style="font-size:24px; color:orange;">{{ streak }}</span> päivää putkeen!</p>
-    <p><strong>Tällä viikolla:</strong> {{ week_count }} suoritusta</p>
+    <p><strong>Added by:</strong> <a href="{{ url_for('user_profile', username=habit.owner_username) }}">{{ habit.owner_username }}</a></p>
+    <p><strong>Created:</strong> {{ habit.created_at[:10] }}</p>
+    <p><strong>🔥 Streak:</strong> <span style="font-size:24px; color:orange;">{{ streak }}</span> day streak!</p>
+    <p><strong>This week:</strong> {{ week_count }} completions</p>
 </div>
 
 {% if categories %}
-    <p><strong>Luokittelut:</strong> {{ categories | join(', ') }}</p>
+    <p><strong>Categories:</strong> {{ categories | join(', ') }}</p>
 {% endif %}
 
 {% if habit.user_id == session.user_id %}
-    <a href="{{ url_for('edit_habit', habit_id=habit.id) }}">Muokkaa</a>
+    <a href="{{ url_for('edit_habit', habit_id=habit.id) }}">Edit</a>
     <form method="POST" action="{{ url_for('delete_habit', habit_id=habit.id) }}" style="display:inline;">
         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-        <button type="submit" onclick="return confirm('Poistetaanko?')">Poista</button>
+        <button type="submit" onclick="return confirm('Delete?')">Delete</button>
     </form>
 {% elif is_participant %}
     <form method="POST" action="{{ url_for('leave_habit', habit_id=habit.id) }}" style="display:inline;">
         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-        <button type="submit">Poistu</button>
+        <button type="submit">Leave</button>
     </form>
 {% else %}
     <form method="POST" action="{{ url_for('join_habit', habit_id=habit.id) }}" style="display:inline;">
         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-        <button type="submit" style="background:purple;color:white;">Osallistu</button>
+        <button type="submit" style="background:purple;color:white;">Join</button>
     </form>
 {% endif %}
 
 <hr>
 
-<h3>📅 Klikkaa päivää merkitäksesi suoritetuksi</h3>
+<h3>📅 Click a day to mark it as done</h3>
 
 <div style="display:flex; align-items:center; gap:15px; margin:10px 0;">
     <a href="{{ url_for('view_habit', habit_id=habit.id, week_offset=week_offset-1) }}" style="font-size:24px; text-decoration:none; background:#ddd; padding:5px 15px; border-radius:5px;">◀</a>
     <span style="font-weight:bold;">
-        Viikko {{ monday.strftime('%W') }} ({{ monday.strftime('%d.%m.%Y') }} – {{ sunday.strftime('%d.%m.%Y') }})
+        Week {{ monday.strftime('%W') }} ({{ monday.strftime('%d.%m.%Y') }} – {{ sunday.strftime('%d.%m.%Y') }})
     </span>
     <a href="{{ url_for('view_habit', habit_id=habit.id, week_offset=week_offset+1) }}" style="font-size:24px; text-decoration:none; background:#ddd; padding:5px 15px; border-radius:5px;">▶</a>
 </div>
@@ -66,30 +66,30 @@
     {% endfor %}
 </div>
 
-<p><strong>Tällä viikolla suoritettu:</strong> {{ week_count }} kertaa</p>
+<p><strong>Completed this week:</strong> {{ week_count }} times</p>
 
 <details>
-    <summary style="cursor:pointer; color:blue; margin:10px 0;">📅 Merkitse suoritus muulle päivälle</summary>
+    <summary style="cursor:pointer; color:blue; margin:10px 0;">📅 Log a completion for another day</summary>
     <form method="POST" action="{{ url_for('log_habit', habit_id=habit.id) }}" style="margin:10px 0; padding:10px; background:#f5f5f5; border-radius:8px;">
         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
         <input type="hidden" name="week_offset" value="{{ week_offset }}">
-        <label>Valitse päivämäärä: <input type="date" name="log_date" value="{{ today_iso }}"></label>
-        <button type="submit">Merkitse suoritetuksi</button>
+        <label>Choose a date: <input type="date" name="log_date" value="{{ today_iso }}"></label>
+        <button type="submit">Mark as done</button>
     </form>
 </details>
 
 <hr>
 
-<h3>💬 Kommentit</h3>
+<h3>💬 Comments</h3>
 
 {% if habit.user_id == session.user_id or is_participant %}
     <form method="POST" action="{{ url_for('add_comment', habit_id=habit.id) }}" style="margin:10px 0;">
         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-        <input type="text" name="comment_text" placeholder="Kirjoita kommentti..." style="width:60%;" maxlength="30">
-        <button type="submit">Lähetä</button>
+        <input type="text" name="comment_text" placeholder="Write a comment..." style="width:60%;" maxlength="30">
+        <button type="submit">Send</button>
     </form>
 {% else %}
-    <p><em>Osallistu tapaan kommentoidaksesi.</em></p>
+    <p><em>Join the habit to comment.</em></p>
 {% endif %}
 
 <ul>
@@ -101,27 +101,27 @@
             {% if comment.user_id == session.user_id %}
                 <form method="POST" action="{{ url_for('delete_comment', habit_id=habit.id, comment_id=comment.id) }}" style="display:inline;">
                     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                    <button type="submit" style="background:red;color:white;border:none;padding:2px 8px;border-radius:4px;">Poista</button>
+                    <button type="submit" style="background:red;color:white;border:none;padding:2px 8px;border-radius:4px;">Delete</button>
                 </form>
             {% endif %}
         </li>
     {% else %}
-        <li>Ei kommentteja.</li>
+        <li>No comments.</li>
     {% endfor %}
 </ul>
 
 <hr>
 
-<h3>📝 Motivaatiomuistiinpanot</h3>
+<h3>📝 Motivation Notes</h3>
 
 {% if habit.user_id == session.user_id or is_participant %}
     <form method="POST" action="{{ url_for('add_note', habit_id=habit.id) }}" style="margin:10px 0;">
         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-        <input type="text" name="note_text" placeholder="Kirjoita muistiinpano..." style="width:60%;" maxlength="30">
-        <button type="submit">Lisää</button>
+        <input type="text" name="note_text" placeholder="Write a note..." style="width:60%;" maxlength="30">
+        <button type="submit">Add</button>
     </form>
 {% else %}
-    <p><em>Osallistu tapaan lisätäksesi muistiinpanoja.</em></p>
+    <p><em>Join the habit to add notes.</em></p>
 {% endif %}
 
 <ul>
@@ -133,18 +133,18 @@
             {% if note.user_id == session.user_id %}
                 <form method="POST" action="{{ url_for('delete_note', habit_id=habit.id, note_id=note.id) }}" style="display:inline;">
                     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                    <button type="submit" style="background:red;color:white;border:none;padding:2px 8px;border-radius:4px;">Poista</button>
+                    <button type="submit" style="background:red;color:white;border:none;padding:2px 8px;border-radius:4px;">Delete</button>
                 </form>
             {% endif %}
         </li>
     {% else %}
-        <li>Ei muistiinpanoja.</li>
+        <li>No notes.</li>
     {% endfor %}
 </ul>
 
 <hr>
 
-<h3>Osallistujat ({{ participants|length }})</h3>
+<h3>Participants ({{ participants|length }})</h3>
 <ul>
     {% for p in participants %}
         <li><a href="{{ url_for('user_profile', username=p.username) }}">{{ p.username }}</a></li>
