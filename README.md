@@ -4,8 +4,6 @@ Tärkeää!!! Tein tämän sovelluksen tietokannat ja web-ohjelmointi kurssilla.
 
 <h2>Sovelluksen toiminnot:</h2>
 
-## Sovelluksen toiminnot
-
 - Käyttäjä pystyy luomaan tunnuksen ja kirjautumaan sisään sovellukseen.
 - Käyttäjä pystyy lisäämään uusia tapoja sekä muokkaamaan ja poistamaan lisäämiään tapoja.
 - Käyttäjä näkee kaikki sovellukseen lisätyt tavat etusivulla.
